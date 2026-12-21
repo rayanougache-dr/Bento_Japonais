@@ -1,0 +1,12 @@
+{
+  "name": "bento-japonais",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Configurateur interactif de Bento japonais en HTML5, CSS pur et Vanilla JavaScript",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
