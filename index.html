@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bento Japonais — Composez votre Bento</title>
+    <meta name="description" content="Configurateur interactif de Bento japonais en HTML5, CSS pur et Vanilla JavaScript" />
+    <meta property="og:title" content="Bento Japonais" />
+    <meta property="og:description" content="Configurateur interactif de Bento japonais en HTML5, CSS pur et Vanilla JavaScript" />
+    <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="app-header-inner">
+          <span class="app-brand">Bento</span>
+        </div>
+      </header>
+
+      <div id="loading-state" class="app-loading">
+        <div class="app-spinner"></div>
+        <span>Chargement…</span>
+      </div>
+
+      <div id="error-state" class="app-error" hidden></div>
+
+      <main id="bento-main" class="bento-main" hidden>
+        <section aria-label="Sélecteur d'ingrédients" class="picker-section">
+          <div>
+            <h1 class="picker-title">Compose ton bento</h1>
+            <p class="picker-subtitle">Choisis tes ingrédients, on s&apos;occupe du reste.</p>
+          </div>
+
+          <div class="picker-controls">
+            <div class="picker-toolbar">
+              <div
+                id="picker-tabs"
+                role="tablist"
+                aria-label="Catégories d'ingrédients"
+                class="picker-tabs"
+              ></div>
+              <div id="picker-actions" class="picker-actions"></div>
+            </div>
+
+            <div id="search-box" class="search-box" hidden>
+              <span id="search-icon-slot" class="search-icon"></span>
+              <input
+                id="search-input"
+                type="text"
+                aria-label="Rechercher un ingrédient"
+                placeholder="Rechercher un ingrédient..."
+                class="search-input"
+              />
+              <button
+                id="search-clear-btn"
+                type="button"
+                aria-label="Effacer la recherche"
+                class="search-clear"
+                hidden
+              ></button>
+            </div>
+          </div>
+
+          <div id="picker-results"></div>
+        </section>
+
+        <aside id="live-bento-preview" class="preview-column">
+          <div aria-hidden="true" class="checkerboard-backdrop">
+            <img
+              id="checkerboard-img"
+              src="./images/checkerboard.webp"
+              alt=""
+              draggable="false"
+              class="checkerboard-img"
+            />
+          </div>
+
+          <div class="preview-content">
+            <div class="bento-box-wrap">
+              <div class="bento-tray-pad">
+                <div id="bento-tray" class="bento-tray"></div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-header" aria-live="polite">
+                  <div class="summary-title-wrap">
+                    <h2 class="summary-title">Mon Bento</h2>
+                    <p id="summary-composition" class="summary-composition"></p>
+                  </div>
+                  <div class="summary-price-wrap">
+                    <div id="summary-price" class="summary-price"></div>
+                    <div id="summary-kcal" class="summary-kcal"></div>
+                  </div>
+                </div>
+
+                <div class="nutrition-bar">
+                  <div id="nutrition-grid" class="nutrition-grid"></div>
+                </div>
+
+                <div class="summary-cta">
+                  <button
+                    id="desktop-add-btn"
+                    type="button"
+                    class="primary-btn"
+                  ></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <div id="mobile-bar" class="mobile-bar" hidden>
+        <button id="mobile-preview-btn" type="button" class="mobile-bar-summary">
+          <p id="mobile-bar-price" class="mobile-bar-price"></p>
+          <p id="mobile-bar-meta" class="mobile-bar-meta"></p>
+        </button>
+
+        <button id="mobile-add-btn" type="button" class="mobile-bar-btn">
+          Ajouter au panier
+        </button>
+      </div>
+
+      <div id="cart-modal-backdrop" class="modal-backdrop" hidden>
+        <div
+          id="cart-modal-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bento-cart-title"
+          class="modal-dialog"
+        >
+          <div class="modal-header">
+            <div>
+              <h2 id="bento-cart-title" class="modal-title">Panier</h2>
+              <p id="cart-modal-subtitle" class="modal-subtitle"></p>
+            </div>
+            <button
+              id="cart-close-btn"
+              type="button"
+              class="modal-close"
+              aria-label="Fermer"
+            ></button>
+          </div>
+
+          <div id="cart-modal-list" class="modal-list"></div>
+
+          <div class="modal-footer">
+            <button id="cart-continue-btn" type="button" class="secondary-btn">
+              Continuer
+            </button>
+            <button id="cart-order-btn" type="button" class="order-confirm-btn"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

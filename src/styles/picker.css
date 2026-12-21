@@ -1,0 +1,353 @@
+.picker-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.picker-title {
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: var(--apple-ink);
+}
+
+.picker-subtitle {
+  font-size: 15px;
+  color: var(--apple-muted);
+  margin-top: 8px;
+}
+
+.picker-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.picker-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.picker-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.picker-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.picker-tab {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(29, 29, 31, 0.75);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.picker-tab:hover {
+  color: var(--apple-ink);
+  background-color: var(--apple-surface);
+}
+
+.picker-tab--active,
+.picker-tab--active:hover {
+  background-color: var(--apple-ink);
+  color: #ffffff;
+}
+
+.picker-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--apple-muted);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.icon-btn:hover {
+  color: var(--apple-ink);
+  background-color: var(--apple-surface);
+}
+
+.search-box {
+  position: relative;
+  max-width: 384px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--apple-muted);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  width: 100%;
+  background-color: var(--apple-surface);
+  border: 1px solid var(--apple-border);
+  border-radius: 12px;
+  padding: 8px 32px 8px 36px;
+  font-size: 13px;
+  color: var(--apple-ink);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.search-input::placeholder {
+  color: var(--apple-muted);
+}
+
+.search-input:focus {
+  outline: none;
+  background-color: var(--apple-bg);
+  border-color: var(--apple-ink);
+}
+
+.search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  padding: 2px;
+  color: var(--apple-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.search-clear:hover {
+  color: var(--apple-ink);
+}
+
+.picker-empty {
+  padding: 64px 16px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px solid var(--apple-border);
+  background-color: var(--apple-surface);
+  font-size: 14px;
+  color: var(--apple-muted);
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.category-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.category-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--apple-ink);
+}
+
+.category-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--apple-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.category-toggle:hover {
+  color: var(--apple-ink);
+}
+
+.ingredient-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ingredient-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--apple-bg);
+  border-radius: 14px;
+  border: 1px solid var(--apple-border);
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--ease-apple),
+    box-shadow 200ms var(--ease-apple),
+    border-color 200ms ease;
+}
+
+.ingredient-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
+  border-color: var(--apple-border-hover);
+}
+
+.ingredient-card--selected {
+  border-color: var(--apple-ink);
+  box-shadow: 0 0 0 1px var(--apple-ink);
+}
+
+.ingredient-card--selected:hover {
+  border-color: var(--apple-ink);
+}
+
+.ingredient-card-media {
+  width: 100%;
+  height: 96px;
+  background-color: var(--apple-bg);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ingredient-card-zoom {
+  width: 100%;
+  height: 100%;
+  transition: transform 300ms var(--ease-apple);
+}
+
+.ingredient-card:hover .ingredient-card-zoom {
+  transform: scale(1.03);
+}
+
+.ingredient-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ingredient-card-body {
+  flex: 1;
+  padding: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: var(--apple-bg);
+}
+
+.ingredient-card-info {
+  min-width: 0;
+}
+
+.ingredient-card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--apple-ink);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ingredient-card-desc {
+  display: none;
+  font-size: 12px;
+  color: var(--apple-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ingredient-card-meta {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--apple-ink);
+  font-variant-numeric: tabular-nums;
+  margin-top: 6px;
+  line-height: 1.3;
+}
+
+.ingredient-card-kcal {
+  color: var(--apple-muted);
+  font-weight: 400;
+}
+
+.ingredient-card-action {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--apple-bg);
+  border: 1px solid var(--apple-border);
+  color: var(--apple-ink);
+  transition:
+    background-color 200ms var(--ease-apple),
+    color 200ms var(--ease-apple),
+    border-color 200ms var(--ease-apple),
+    transform 200ms var(--ease-apple);
+}
+
+.ingredient-card:hover .ingredient-card-action {
+  background-color: var(--apple-ink);
+  color: #ffffff;
+  border-color: var(--apple-ink);
+  transform: scale(1.05);
+}
+
+.ingredient-card-action--selected {
+  background-color: var(--apple-ink);
+  color: #ffffff;
+  border-color: var(--apple-ink);
+}

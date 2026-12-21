@@ -1,0 +1,113 @@
+@media (min-width: 640px) {
+  .app-header-inner {
+    padding: 0 32px;
+    height: 64px;
+  }
+
+  .app-brand {
+    font-size: 18px;
+  }
+
+  .bento-main {
+    padding: 40px 32px 96px;
+  }
+
+  .picker-title {
+    font-size: 42px;
+  }
+
+  .picker-subtitle {
+    font-size: 16px;
+  }
+
+  .picker-tabs {
+    gap: 8px;
+  }
+
+  .ingredient-grid {
+    gap: 16px;
+  }
+
+  .ingredient-card {
+    border-radius: 18px;
+  }
+
+  .ingredient-card-media {
+    height: 176px;
+  }
+
+  .ingredient-card-body {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .ingredient-card-name {
+    font-size: 15px;
+    line-height: 1.375;
+  }
+
+  .ingredient-card-desc {
+    display: block;
+  }
+
+  .ingredient-card-meta {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  .ingredient-card-action {
+    width: 32px;
+    height: 32px;
+  }
+
+  .bento-box-wrap {
+    padding: 24px 24px 28px;
+  }
+
+  .bento-tray-pad {
+    padding: 8px 8px 0;
+  }
+
+  .summary-card {
+    margin: 12px 4px 0;
+  }
+
+  .summary-header {
+    padding: 20px 24px 16px;
+  }
+
+  .nutrition-bar {
+    padding: 16px 24px;
+  }
+
+  .nutrition-cell {
+    padding: 0 8px;
+  }
+
+  .nutrition-value {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento-main {
+    padding-bottom: 56px;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 48px;
+  }
+
+  .preview-column {
+    position: sticky;
+    top: 96px;
+  }
+
+  .mobile-bar {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .bento-main {
+    grid-template-columns: 1fr 540px;
+  }
+}
