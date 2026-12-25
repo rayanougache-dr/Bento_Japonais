@@ -42,6 +42,7 @@ const state = {
   cart: [],
   isCartOpen: false,
   copiedId: null,
+  lastFocusedElement: null,
 };
 
 const dom = {
@@ -75,44 +76,57 @@ const dom = {
   cartOrderBtn: /** @type {HTMLButtonElement} */ (document.getElementById('cart-order-btn')),
 };
 
-function renderTabs() {
-  const tabs = DISPLAY_ORDER.map((slotKey) => {
+function renderTabs(focusActive = false) {
+  const tabKeys = [...DISPLAY_ORDER, 'all'];
+  const tabs = tabKeys.map((slotKey) => {
     const isActive = state.activeCategory === slotKey;
+    const label = slotKey === 'all' ? 'Tout voir' : CATEGORY_LABELS[slotKey];
+
     return el(
       'button',
       {
         type: 'button',
         role: 'tab',
+        tabindex: isActive ? '0' : '-1',
         'aria-selected': String(isActive),
+        'aria-controls': 'picker-results',
         className: isActive ? 'picker-tab picker-tab--active' : 'picker-tab',
         onClick: () => {
           state.activeCategory = slotKey;
           renderPicker();
         },
+        onKeyDown: (event) => {
+          const currentIndex = tabKeys.indexOf(slotKey);
+          let nextIndex = -1;
+          if (event.key === 'ArrowRight') {
+            nextIndex = (currentIndex + 1) % tabKeys.length;
+          } else if (event.key === 'ArrowLeft') {
+            nextIndex = (currentIndex - 1 + tabKeys.length) % tabKeys.length;
+          } else if (event.key === 'Home') {
+            nextIndex = 0;
+          } else if (event.key === 'End') {
+            nextIndex = tabKeys.length - 1;
+          }
+          if (nextIndex === -1) return;
+
+          event.preventDefault();
+          state.activeCategory = tabKeys[nextIndex];
+          renderTabs(true);
+          renderPickerResults();
+        },
       },
-      CATEGORY_LABELS[slotKey],
+      label,
     );
   });
 
-  const isAll = state.activeCategory === 'all';
-  tabs.push(
-    el(
-      'button',
-      {
-        type: 'button',
-        role: 'tab',
-        'aria-selected': String(isAll),
-        className: isAll ? 'picker-tab picker-tab--active' : 'picker-tab',
-        onClick: () => {
-          state.activeCategory = 'all';
-          renderPicker();
-        },
-      },
-      'Tout voir',
-    ),
-  );
-
   dom.pickerTabs.replaceChildren(...tabs);
+
+  if (focusActive) {
+    const activeTab = /** @type {HTMLButtonElement | null} */ (
+      dom.pickerTabs.querySelector('[aria-selected="true"]')
+    );
+    activeTab?.focus();
+  }
 }
 
 function renderPickerActions() {
@@ -124,6 +138,7 @@ function renderPickerActions() {
         type: 'button',
         'aria-label': 'Rechercher un ingrédient',
         'aria-expanded': String(state.isSearchOpen),
+        'aria-controls': 'search-box',
         className: 'icon-btn',
         onClick: () => {
           state.isSearchOpen = !state.isSearchOpen;
@@ -442,15 +457,19 @@ function renderCartModal() {
             type: 'button',
             className: 'ghost-link-btn',
             onClick: async () => {
-              await navigator.clipboard.writeText(JSON.stringify(entry.payload, null, 2));
-              state.copiedId = entry.id;
-              renderCartModal();
-              setTimeout(() => {
-                if (state.copiedId === entry.id) {
-                  state.copiedId = null;
-                  renderCartModal();
-                }
-              }, 1800);
+              try {
+                await navigator.clipboard.writeText(JSON.stringify(entry.payload, null, 2));
+                state.copiedId = entry.id;
+                renderCartModal();
+                setTimeout(() => {
+                  if (state.copiedId === entry.id) {
+                    state.copiedId = null;
+                    renderCartModal();
+                  }
+                }, 1800);
+              } catch {
+                // Clipboard API peut être indisponible hors HTTPS / permissions refusées
+              }
             },
           },
           isCopied ? createCheckIcon(14, 2) : createCopyIcon(14),
@@ -495,8 +514,11 @@ function handleAddToCart() {
       calories: totals.calories,
     },
   ];
+  state.lastFocusedElement =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
   state.isCartOpen = true;
   renderCartModal();
+  dom.cartCloseBtn.focus();
 }
 
 function bindStaticUi() {
@@ -530,6 +552,8 @@ function bindStaticUi() {
   const closeCart = () => {
     state.isCartOpen = false;
     renderCartModal();
+    state.lastFocusedElement?.focus();
+    state.lastFocusedElement = null;
   };
 
   dom.cartModalBackdrop.addEventListener('click', closeCart);
@@ -537,6 +561,42 @@ function bindStaticUi() {
   dom.cartCloseBtn.addEventListener('click', closeCart);
   dom.cartContinueBtn.addEventListener('click', closeCart);
   dom.cartOrderBtn.addEventListener('click', closeCart);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (state.isCartOpen) {
+        closeCart();
+        return;
+      }
+      if (state.isSearchOpen || state.searchQuery.length > 0) {
+        state.isSearchOpen = false;
+        state.searchQuery = '';
+        renderPickerActions();
+        renderSearchControls();
+        renderPickerResults();
+      }
+      return;
+    }
+
+    if (event.key === 'Tab' && state.isCartOpen) {
+      const focusable = Array.from(
+        dom.cartModalDialog.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((node) => node instanceof HTMLElement);
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
 }
 
 async function init() {
