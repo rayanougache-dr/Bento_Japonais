@@ -1,22 +1,37 @@
 import {
+  BENTO_SLOTS,
   CATEGORY_LABELS,
   DISPLAY_ORDER,
   buildDefaultSelection,
+  buildOrderItem,
+  computeTotals,
   countFilledSlots,
   createEmptySelection,
   filterCategoryGroups,
   formatPriceDa,
+  getSelectedList,
 } from './lib/nutrition.js';
 import { fetchBentoIngredients } from './services/ingredients.js';
 import { el } from './ui/dom.js';
 import {
   createArrowRightIcon,
+  createCartIcon,
   createCheckIcon,
   createCloseIcon,
+  createCopyIcon,
   createPlusIcon,
   createResetIcon,
   createSearchIcon,
+  createTrashIcon,
 } from './ui/icons.js';
+
+const SLOT_CLASS = {
+  proteines: 'bento-slot-proteines',
+  feculents: 'bento-slot-feculents',
+  legumes: 'bento-slot-legumes',
+  petits_ing: 'bento-slot-petits-ing',
+  extras: 'bento-slot-extras',
+};
 
 const state = {
   ingredients: [],
@@ -24,6 +39,9 @@ const state = {
   activeCategory: 'legumes',
   isSearchOpen: false,
   searchQuery: '',
+  cart: [],
+  isCartOpen: false,
+  copiedId: null,
 };
 
 const dom = {
@@ -37,6 +55,24 @@ const dom = {
   searchInput: /** @type {HTMLInputElement} */ (document.getElementById('search-input')),
   searchClearBtn: document.getElementById('search-clear-btn'),
   pickerResults: document.getElementById('picker-results'),
+  bentoTray: document.getElementById('bento-tray'),
+  summaryComposition: document.getElementById('summary-composition'),
+  summaryPrice: document.getElementById('summary-price'),
+  summaryKcal: document.getElementById('summary-kcal'),
+  nutritionGrid: document.getElementById('nutrition-grid'),
+  desktopAddBtn: /** @type {HTMLButtonElement} */ (document.getElementById('desktop-add-btn')),
+  mobileBar: document.getElementById('mobile-bar'),
+  mobilePreviewBtn: document.getElementById('mobile-preview-btn'),
+  mobileBarPrice: document.getElementById('mobile-bar-price'),
+  mobileBarMeta: document.getElementById('mobile-bar-meta'),
+  mobileAddBtn: /** @type {HTMLButtonElement} */ (document.getElementById('mobile-add-btn')),
+  cartModalBackdrop: document.getElementById('cart-modal-backdrop'),
+  cartModalDialog: document.getElementById('cart-modal-dialog'),
+  cartModalSubtitle: document.getElementById('cart-modal-subtitle'),
+  cartCloseBtn: document.getElementById('cart-close-btn'),
+  cartModalList: document.getElementById('cart-modal-list'),
+  cartContinueBtn: document.getElementById('cart-continue-btn'),
+  cartOrderBtn: /** @type {HTMLButtonElement} */ (document.getElementById('cart-order-btn')),
 };
 
 function renderTabs() {
@@ -113,7 +149,7 @@ function renderPickerActions() {
           className: 'icon-btn',
           onClick: () => {
             state.selection = createEmptySelection();
-            renderPicker();
+            renderAll();
           },
         },
         createResetIcon(14),
@@ -198,7 +234,7 @@ function renderPickerResults() {
               ...state.selection,
               [item.slot]: state.selection[item.slot]?.id === item.id ? null : item,
             };
-            renderPicker();
+            renderAll();
           },
         },
         el(
@@ -267,9 +303,207 @@ function renderPicker() {
   renderPickerResults();
 }
 
+function renderBentoPreview() {
+  const filledCount = countFilledSlots(state.selection);
+  const selectedList = getSelectedList(state.selection);
+  const totals = computeTotals(state.selection);
+
+  const trayChildren = [];
+
+  if (filledCount === 0) {
+    trayChildren.push(
+      el(
+        'div',
+        { className: 'bento-empty-overlay' },
+        el(
+          'p',
+          { className: 'bento-empty-pill' },
+          'Sélectionnez un ingrédient pour composer votre bento',
+        ),
+      ),
+    );
+  }
+
+  for (const slotMeta of BENTO_SLOTS) {
+    const item = state.selection[slotMeta.key];
+    if (!item) continue;
+
+    trayChildren.push(
+      el(
+        'button',
+        {
+          type: 'button',
+          title: `Retirer : ${item.name}`,
+          'aria-label': `Retirer ${item.name}`,
+          className: `bento-slot ${SLOT_CLASS[slotMeta.key]}`,
+          onClick: () => {
+            state.selection = { ...state.selection, [slotMeta.key]: null };
+            renderAll();
+          },
+        },
+        el('img', {
+          src: item.image_url,
+          alt: item.name,
+          draggable: 'false',
+        }),
+      ),
+    );
+  }
+
+  dom.bentoTray.replaceChildren(...trayChildren);
+
+  dom.summaryComposition.textContent =
+    selectedList.length > 0
+      ? selectedList.map((item) => item.name).join(', ')
+      : 'Aucun ingrédient sélectionné';
+  dom.summaryPrice.textContent = formatPriceDa(totals.price_da);
+  dom.summaryKcal.textContent = `${totals.calories} kcal`;
+
+  const metrics = [
+    { label: 'Calories', value: `${totals.calories} kcal` },
+    { label: 'Protéines', value: `${totals.protein.toFixed(1)} g` },
+    { label: 'Glucides', value: `${totals.carbs.toFixed(1)} g` },
+    { label: 'Lipides', value: `${totals.fat.toFixed(1)} g` },
+  ];
+
+  dom.nutritionGrid.replaceChildren(
+    ...metrics.map((metric) =>
+      el(
+        'div',
+        { className: 'nutrition-cell' },
+        el('div', { className: 'nutrition-label' }, metric.label),
+        el('div', { className: 'nutrition-value' }, metric.value),
+      ),
+    ),
+  );
+
+  dom.desktopAddBtn.disabled = filledCount === 0;
+  dom.mobileBarPrice.textContent = formatPriceDa(totals.price_da);
+  dom.mobileBarMeta.textContent = `${filledCount} / 5 · ${totals.calories} kcal · Voir l'aperçu`;
+  dom.mobileAddBtn.disabled = filledCount === 0;
+}
+
+function renderCartModal() {
+  dom.cartModalBackdrop.hidden = !state.isCartOpen;
+  if (!state.isCartOpen) return;
+
+  const cartTotalDa = state.cart.reduce(
+    (sum, entry) => sum + entry.payload.unit_price_da,
+    0,
+  );
+  const countLabel = state.cart.length > 1 ? 'bentos' : 'bento';
+
+  dom.cartModalSubtitle.textContent = `${state.cart.length} ${countLabel} · ${formatPriceDa(cartTotalDa)}`;
+  dom.cartOrderBtn.disabled = state.cart.length === 0;
+  dom.cartOrderBtn.textContent = `Commander · ${formatPriceDa(cartTotalDa)}`;
+
+  if (state.cart.length === 0) {
+    dom.cartModalList.replaceChildren(
+      el('div', { className: 'modal-empty' }, 'Votre panier est vide.'),
+    );
+    return;
+  }
+
+  const entryNodes = state.cart.map((entry, idx) => {
+    const isCopied = state.copiedId === entry.id;
+    return el(
+      'div',
+      { className: 'cart-item' },
+      el(
+        'div',
+        { className: 'cart-item-top' },
+        el(
+          'div',
+          null,
+          el('p', { className: 'cart-item-title' }, `Bento personnalisé #${idx + 1}`),
+          el(
+            'p',
+            { className: 'cart-item-desc' },
+            entry.payload.details.ingredients.map((item) => item.name).join(', '),
+          ),
+        ),
+        el(
+          'div',
+          { className: 'cart-item-price-box' },
+          el(
+            'p',
+            { className: 'cart-item-price' },
+            formatPriceDa(entry.payload.unit_price_da),
+          ),
+          el('p', { className: 'cart-item-kcal' }, `${entry.calories} kcal`),
+        ),
+      ),
+      el(
+        'div',
+        { className: 'cart-item-actions' },
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'ghost-link-btn',
+            onClick: async () => {
+              await navigator.clipboard.writeText(JSON.stringify(entry.payload, null, 2));
+              state.copiedId = entry.id;
+              renderCartModal();
+              setTimeout(() => {
+                if (state.copiedId === entry.id) {
+                  state.copiedId = null;
+                  renderCartModal();
+                }
+              }, 1800);
+            },
+          },
+          isCopied ? createCheckIcon(14, 2) : createCopyIcon(14),
+          isCopied ? 'JSON copié' : 'Copier JSON',
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'ghost-link-btn',
+            onClick: () => {
+              state.cart = state.cart.filter((item) => item.id !== entry.id);
+              renderCartModal();
+            },
+          },
+          createTrashIcon(14),
+          'Retirer',
+        ),
+      ),
+    );
+  });
+
+  dom.cartModalList.replaceChildren(...entryNodes);
+}
+
+function renderAll() {
+  renderPicker();
+  renderBentoPreview();
+  renderCartModal();
+}
+
+function handleAddToCart() {
+  const filledCount = countFilledSlots(state.selection);
+  if (filledCount === 0) return;
+
+  const totals = computeTotals(state.selection);
+  state.cart = [
+    ...state.cart,
+    {
+      id: Date.now(),
+      payload: buildOrderItem(state.selection, 1),
+      calories: totals.calories,
+    },
+  ];
+  state.isCartOpen = true;
+  renderCartModal();
+}
+
 function bindStaticUi() {
   dom.searchIconSlot.replaceChildren(createSearchIcon(15));
   dom.searchClearBtn.replaceChildren(createCloseIcon(14));
+  dom.desktopAddBtn.replaceChildren(createCartIcon(16), 'Ajouter au panier');
+  dom.cartCloseBtn.replaceChildren(createCloseIcon(16));
 
   dom.searchInput.addEventListener('input', (event) => {
     const target = /** @type {HTMLInputElement} */ (event.target);
@@ -285,6 +519,24 @@ function bindStaticUi() {
     renderPickerResults();
     dom.searchInput.focus();
   });
+
+  dom.desktopAddBtn.addEventListener('click', handleAddToCart);
+  dom.mobileAddBtn.addEventListener('click', handleAddToCart);
+
+  dom.mobilePreviewBtn.addEventListener('click', () => {
+    document.getElementById('live-bento-preview')?.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  const closeCart = () => {
+    state.isCartOpen = false;
+    renderCartModal();
+  };
+
+  dom.cartModalBackdrop.addEventListener('click', closeCart);
+  dom.cartModalDialog.addEventListener('click', (event) => event.stopPropagation());
+  dom.cartCloseBtn.addEventListener('click', closeCart);
+  dom.cartContinueBtn.addEventListener('click', closeCart);
+  dom.cartOrderBtn.addEventListener('click', closeCart);
 }
 
 async function init() {
@@ -297,7 +549,8 @@ async function init() {
 
     dom.loadingState.hidden = true;
     dom.main.hidden = false;
-    renderPicker();
+    dom.mobileBar.hidden = false;
+    renderAll();
   } catch (err) {
     dom.loadingState.hidden = true;
     dom.errorState.hidden = false;
