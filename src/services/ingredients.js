@@ -3,12 +3,13 @@ export async function fetchBentoIngredients() {
     headers: { accept: 'application/json' }
   })
 
-  if(!responseok){
+  if (!response.ok) {
     throw new Error(`Impossible de charger les ingrédients (HTTP ${response.status}).`);
   }
 
-  const data = await responsejson();
+  const data = await response.json();
   return {
-    ingredients : data.filter ((item) => item.is_available),
-    source :'local' } 
-   }
+    ingredients: data.filter((item) => item.is_available),
+    source: 'local',
+  };
+}
